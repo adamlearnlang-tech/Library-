@@ -1,6 +1,5 @@
 #!/bin/sh
-# ArabicLib launcher - same idea as KinAMP's startkinamp.sh (the GTK libraries
-# come from the Kindle itself, nothing extra is bundled).
+# ArabicLib launcher (debug version): writes what the program sees into arabiclib.log
 APP_DIR=/mnt/us/ArabicLib
 
 alert() {
@@ -18,7 +17,19 @@ if [ ! -f ./arabiclib ]; then
     exit 1
 fi
 
-echo "=== $(date) start" >> "$LOG"
+# GTK needs the X display; use the usual Kindle one when the launcher did not pass it
+[ -z "$DISPLAY" ] && export DISPLAY=:0
+
+{
+    echo "=== $(date) start"
+    echo "user: $(id 2>&1)"
+    echo "DISPLAY=$DISPLAY  HOME=$HOME  LANG=$LANG"
+    echo "pwd: $(pwd)"
+    ls -l ./arabiclib ./catalog 2>&1
+    echo "libc:"; ls -l /lib/libc.so.6 /lib/libc-* /lib/libc.so* 2>&1; echo "libs:"; ls /usr/lib/libgtk-x11-2.0* /usr/lib/libgdk-x11-2.0* /usr/lib/libpango-1.0* 2>&1
+    echo "x server:"; (ps 2>/dev/null | grep -i "[X]org\|[X]fbdev\|[X]server\| X " | head -3)
+} >> "$LOG" 2>&1
+
 ./arabiclib >> "$LOG" 2>&1
 code=$?
 echo "=== exit code $code" >> "$LOG"
